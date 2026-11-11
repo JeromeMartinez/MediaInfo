@@ -12,16 +12,74 @@
 
 //---------------------------------------------------------------------------
 #include "Core.h"
-#include "ZenLib/Ztring.h"
-#include "ZenLib/ZtringListList.h"
-#include "ZenLib/File.h"
+#if defined(MEDIAINFO_CLI_NOUNICODE)
+    #include <sstream>
+    #include <vector>
+#else
+    #include "ZenLib/Ztring.h"
+    #include "ZenLib/ZtringListList.h"
+    #include "ZenLib/File.h"
+    using namespace ZenLib;
+#endif
 //---------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------
 const MediaInfoNameSpace::Char* MEDIAINFO_TITLE=__T("MediaArea.net/MediaInfo");
-ZenLib::Ztring Text_Temp;
-using namespace ZenLib;
+MediaInfoNameSpace::String Text_Temp;
 //---------------------------------------------------------------------------
+
+#if defined(MEDIAINFO_CLI_NOUNICODE)
+//---------------------------------------------------------------------------
+//Lists of the options as ZtringListList of ZenLib writes and reads them: lines of values with a separator, a value with the separator, a
+//quote or a line break between quotes, its quotes doubled
+static String List_Value(const String& Value, char Separator)
+{
+    if (Value.find_first_of(String(1, Separator)+"\"\r\n")==String::npos)
+        return Value;
+    String ToReturn(1, '"');
+    for (size_t Pos=0; Pos<Value.size(); Pos++)
+    {
+        if (Value[Pos]=='"')
+            ToReturn+='"';
+        ToReturn+=Value[Pos];
+    }
+    ToReturn+='"';
+    return ToReturn;
+}
+
+static std::vector<std::vector<String> > List_Read(const String& Text, char Separator)
+{
+    std::vector<std::vector<String> > List(1, std::vector<String>(1));
+    bool Quoted=false;
+    for (size_t Pos=0; Pos<Text.size(); Pos++)
+    {
+        char Character=Text[Pos];
+        if (Character=='\r')
+            continue; //Removed before reading, as with ZenLib (line breaks of Windows)
+        if (Quoted)
+        {
+            if (Character!='"')
+                List.back().back()+=Character;
+            else if (Pos+1<Text.size() && Text[Pos+1]=='"')
+                List.back().back()+=Text[Pos++];
+            else
+                Quoted=false;
+        }
+        else if (Character=='"')
+            Quoted=true;
+        else if (Character==Separator)
+            List.back().push_back(String());
+        else if (Character=='\n')
+            List.push_back(std::vector<String>(1));
+        else
+            List.back().back()+=Character;
+    }
+    for (size_t Pos=0; Pos<List.size(); Pos++)
+        while (!List[Pos].empty() && List[Pos].back().empty())
+            List[Pos].pop_back(); //A value exists only if a character follows it, as with ZenLib
+    return List;
+}
+#endif //defined(MEDIAINFO_CLI_NOUNICODE)
 
 
 //***************************************************************************
@@ -31,7 +89,7 @@ using namespace ZenLib;
 //---------------------------------------------------------------------------
 Core::Core()
 {
-    MI=new MediaInfoNameSpace::MediaInfoList;
+    MI=new Core_MediaInfoList;
 
     GUI_Main_Handler=NULL;
     Kind=Kind_Easy;
@@ -272,12 +330,16 @@ const std::vector<Core::output_format>& Core::OutputFormats_Get()
     static std::vector<output_format> OutputFormats;
     if (OutputFormats.empty())
     {
-        ZtringListList List;
-        List.Separator_Set(0, __T("\n"));
-        List.Separator_Set(1, __T(","));
-        Ztring CSV=MediaInfoNameSpace::MediaInfoList::Option_Static(__T("Info_OutputFormats_CSV"));
-        CSV.FindAndReplace(__T("\r"), Ztring(), 0, Ztring_Recursive);
-        List.Write(CSV);
+        #if defined(MEDIAINFO_CLI_NOUNICODE)
+            std::vector<std::vector<String> > List=List_Read(Core_MediaInfoList::Option_Static(__T("Info_OutputFormats_CSV")), ',');
+        #else
+            ZtringListList List;
+            List.Separator_Set(0, __T("\n"));
+            List.Separator_Set(1, __T(","));
+            Ztring CSV=Core_MediaInfoList::Option_Static(__T("Info_OutputFormats_CSV"));
+            CSV.FindAndReplace(__T("\r"), Ztring(), 0, Ztring_Recursive);
+            List.Write(CSV);
+        #endif
         for (size_t Pos=0; Pos<List.size(); Pos++)
         {
             if (List[Pos].size()<3 || List[Pos][0].empty())
@@ -318,7 +380,13 @@ void Core::Menu_Debug_Details (float Value)
 {
     Details=Value;
 
-    MI->Option(__T("Inform"), __T("Details;")+ZenLib::Ztring::ToZtring(Value));
+    #if defined(MEDIAINFO_CLI_NOUNICODE)
+        std::ostringstream Details_Text;
+        Details_Text<<Value;
+        MI->Option(__T("Inform"), __T("Details;")+Details_Text.str());
+    #else
+        MI->Option(__T("Inform"), __T("Details;")+ZenLib::Ztring::ToZtring(Value));
+    #endif
 }
 
 //---------------------------------------------------------------------------
@@ -440,7 +508,11 @@ String Core::StreamName (stream_t StreamKind) {
 // Use the public option interface so runtime-loaded libraries remain supported.
 String Core::FormatCount(const String& Message, size_t Count, stream_t Kind, const String& Formats)
 {
-    Ztring KindName;
+    #if defined(MEDIAINFO_CLI_NOUNICODE)
+        String KindName;
+    #else
+        Ztring KindName;
+    #endif
     switch (Kind)
     {
         case MediaInfoNameSpace::Stream_Video: KindName=__T("Video"); break;
@@ -451,18 +523,31 @@ String Core::FormatCount(const String& Message, size_t Count, stream_t Kind, con
         default:                              KindName=__T("Other"); break;
     }
 
-    Ztring Number=Ztring::ToZtring((int64u)Count);
-    if (MediaInfoNameSpace::MediaInfo::Option_Static(__T("Language_Format"))==__T("1"))
+    #if defined(MEDIAINFO_CLI_NOUNICODE)
+        String Number=std::to_string(Count);
+    #else
+        Ztring Number=Ztring::ToZtring((int64u)Count);
+    #endif
+    if (Core_MediaInfo::Option_Static(__T("Language_Format"))==__T("1"))
     {
-        ZtringListList Request;
-        Request(__T("Message"))=Message;
-        Request(__T("Count"))=Number;
-        if (Message!=__T("FileCount"))
-            Request(__T("Kind"))=KindName;
-        if (Message==__T("StreamSummary"))
-            Request(__T("Formats"))=Formats;
-        // ZtringListList quotes separators and line breaks in literal metadata.
-        Ztring Result=MediaInfoNameSpace::MediaInfo::Option_Static(__T("Language_Format"), Request.Read());
+        #if defined(MEDIAINFO_CLI_NOUNICODE)
+            String Request=__T("Message;")+List_Value(Message, ';')+__T("\nCount;")+Number;
+            if (Message!=__T("FileCount"))
+                Request+=__T("\nKind;")+KindName;
+            if (Message==__T("StreamSummary"))
+                Request+=__T("\nFormats;")+List_Value(Formats, ';');
+        #else
+            ZtringListList Request_List;
+            Request_List(__T("Message"))=Message;
+            Request_List(__T("Count"))=Number;
+            if (Message!=__T("FileCount"))
+                Request_List(__T("Kind"))=KindName;
+            if (Message==__T("StreamSummary"))
+                Request_List(__T("Formats"))=Formats;
+            // ZtringListList quotes separators and line breaks in literal metadata.
+            String Request=Request_List.Read();
+        #endif
+        String Result=Core_MediaInfo::Option_Static(__T("Language_Format"), Request);
         if (!Result.empty())
             return Result;
     }
@@ -470,8 +555,14 @@ String Core::FormatCount(const String& Message, size_t Count, stream_t Kind, con
     // Older libraries cannot select the catalog's plurals: use complete English.
     if (Message==__T("FileCount"))
         return Number+(Count==1?__T(" file"):__T(" files"));
-    KindName.MakeLowerCase();
-    Ztring Result=Number+__T(" ")+KindName+(Count==1?__T(" stream"):__T(" streams"));
+    #if defined(MEDIAINFO_CLI_NOUNICODE)
+        for (size_t Pos=0; Pos<KindName.size(); Pos++)
+            if (KindName[Pos]>='A' && KindName[Pos]<='Z')
+                KindName[Pos]+='a'-'A'; //ASCII names, the same whatever the locale
+    #else
+        KindName.MakeLowerCase();
+    #endif
+    String Result=Number+__T(" ")+KindName+(Count==1?__T(" stream"):__T(" streams"));
     if (Message==__T("StreamSummary"))
         Result+=__T(": ")+Formats;
     else if (Message==__T("StreamSummaryMore"))
@@ -480,7 +571,7 @@ String Core::FormatCount(const String& Message, size_t Count, stream_t Kind, con
 }
 
 String Core::Parameters () {
-    return MediaInfoNameSpace::MediaInfo::Option_Static(__T("Info_Parameters_CSV"));
+    return Core_MediaInfo::Option_Static(__T("Info_Parameters_CSV"));
 }
 
 size_t Core::State_Get() {

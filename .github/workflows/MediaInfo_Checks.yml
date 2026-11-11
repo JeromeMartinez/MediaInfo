@@ -37,6 +37,11 @@ jobs:
             name: ', without Unicode'
             Format_Profile: Demand paged executable / ARM64
             unicode: 'no'
+          - os: ubuntu-26.04
+            name: ', CLI without Unicode'
+            Format_Profile: Shared object / AMD x86-64
+            unicode: 'yes'
+            cli_options: --disable-unicode
       fail-fast: false
     name: Unix (${{ matrix.os }}${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -80,8 +85,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.os }}-${{ matrix.unicode }}-${{ github.sha }}
-          restore-keys: ccache-${{ matrix.os }}-${{ matrix.unicode }}-
+          key: ccache-${{ matrix.os }}-${{ matrix.unicode }}${{ matrix.cli_options }}-${{ github.sha }} # CLI without Unicode compiled with other flags
+          restore-keys: ccache-${{ matrix.os }}-${{ matrix.unicode }}${{ matrix.cli_options }}-
       - name: Compiler cache statistics reset
         run: ccache --zero-stats # Statistics of this run only (they are in the cache with the ones of the previous runs)
       - name: ZenLib and MediaInfoLib
@@ -94,7 +99,7 @@ jobs:
         run: |
           cd MediaInfo/Project/GNU/CLI
           autoreconf -if
-          ./configure --enable-staticlibs
+          ./configure --enable-staticlibs ${{ matrix.cli_options }}
       - name: Build CLI
         run: |
           cd MediaInfo/Project/GNU/CLI
