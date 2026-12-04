@@ -35,7 +35,7 @@ using namespace MediaInfoNameSpace;
 // Event to manage
 //****************************************************************************
 
-void Log_0 (struct MediaInfo_Event_Log_0* Event, struct UserHandle_struct* UserHandler)
+void Log_0 (struct MediaInfo_Event_Log_0* Event, struct UserHandle_struct* /*UserHandler*/)
 {
     String MessageString;
 

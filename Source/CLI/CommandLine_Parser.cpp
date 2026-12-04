@@ -75,7 +75,7 @@ int Parse(Core &MI, MediaInfoNameSpace::String &Argument)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Full)
+int Full(Core &MI, const MediaInfoNameSpace::String &/*Argument*/)
 {
     MI.Menu_Debug_Complete(1);
 
@@ -83,7 +83,7 @@ CL_OPTION(Full)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Help)
+int Help(Core &MI, const MediaInfoNameSpace::String &/*Argument*/)
 {
     MI.Menu_Help_Version();
 
@@ -94,7 +94,7 @@ CL_OPTION(Help)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Help_xxx)
+int Help_xxx(Core &/*MI*/, const MediaInfoNameSpace::String &Argument)
 {
     if (0);
     OPTION2("--help-output",                                Help_Output)
@@ -106,7 +106,7 @@ CL_OPTION(Help_xxx)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Info_Parameters)
+int Info_Parameters(Core &MI, const MediaInfoNameSpace::String &/*Argument*/)
 {
     MI.Menu_Help_Info_Parameters();
 
@@ -116,7 +116,7 @@ CL_OPTION(Info_Parameters)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Info_CanHandleUrls)
+int Info_CanHandleUrls(Core &MI, const MediaInfoNameSpace::String &/*Argument*/)
 {
     MI.Menu_Help_Info_CanHandleUrls();
 
@@ -165,7 +165,7 @@ CL_OPTION(Output)
 #if defined(CLI_CONSOLE_WIDE)
     bool CLI_Option_Bom;
 #endif //defined(CLI_CONSOLE_WIDE)
-CL_OPTION(Bom)
+int Bom(Core &/*MI*/, const MediaInfoNameSpace::String &/*Argument*/)
 {
     #if defined(CLI_CONSOLE_WIDE)
         fwprintf(stdout, L"\uFEFF");
@@ -177,7 +177,7 @@ CL_OPTION(Bom)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(Version)
+int Version(Core &MI, const MediaInfoNameSpace::String &/*Argument*/)
 {
     MI.Menu_Help_Version();
 
@@ -188,7 +188,7 @@ CL_OPTION(Version)
 }
 
 //---------------------------------------------------------------------------
-CL_OPTION(LogFile)
+int LogFile(Core &/*MI*/, const MediaInfoNameSpace::String &Argument)
 {
     //Form : --LogFile=Text
     #if defined(UNICODE) || defined(CLI_STRINGS_UTF8)
