@@ -94,7 +94,7 @@ jobs:
         run: |
           cd MediaInfo/Project/GNU/CLI
           autoreconf -if
-          ./configure --enable-staticlibs
+          CXXFLAGS="${CXXFLAGS} -Wall -Wextra" ./configure --enable-staticlibs
       - name: Build CLI
         run: |
           cd MediaInfo/Project/GNU/CLI
@@ -184,7 +184,7 @@ jobs:
         run: |
           cd MediaInfo/Project/GNU/CLI
           autoreconf -if
-          ./configure --enable-silent-rules --enable-staticlibs
+          CXXFLAGS="${CXXFLAGS} -Wall -Wextra -Werror" ./configure --enable-silent-rules --enable-staticlibs
           make -j4
           make check
           ccache --show-stats
@@ -240,7 +240,7 @@ jobs:
             fi
             cd MediaInfo/Project/GNU/CLI
             autoreconf -if
-            ./configure --enable-silent-rules --enable-staticlibs CXXFLAGS=-O0
+            ./configure --enable-silent-rules --enable-staticlibs CXXFLAGS="-O0 -Wall -Wextra -Werror"
             gmake -j4
             gmake check
             ccache --show-stats
