@@ -336,8 +336,10 @@ int Preferences::Config_Save()
     if (Config(__T("Sponsored")).empty()) Config(__T("Sponsored"))=__T("0");
     if (Config(__T("Theme")).empty()) Config(__T("Theme"))=__T("0");
 
-    HANDLE Temp=CreateFileW(FileName_To_Wide(BaseFolder+__T("MediaInfo.cfg")).c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
-    if (Temp==INVALID_HANDLE_VALUE)
+    if (Config.Save(BaseFolder+__T("MediaInfo.cfg")))
+        return 1;
+
+    //Not writable (e.g. in the program folder), using AppData
     {
         //Base folder
         Ztring NewBaseFolder;
@@ -362,8 +364,6 @@ int Preferences::Config_Save()
 
         BaseFolder=NewBaseFolder+__T("\\Plugin\\");
     }
-    else
-        CloseHandle(Temp);
 
     return Config.Save(BaseFolder+__T("MediaInfo.cfg"));;
 }
@@ -615,19 +615,16 @@ void __fastcall ThreadInternetCheck::Execute()
         //Inscription version connue pour pas repeter l'avertissement
         int Version_Pos=Prefs->Config.Find(__T("NewestVersion"));
         Prefs->Config(Version_Pos, 1)=NewestVersion;
-        Prefs->Config_Save();
     }
 
     //Donation button
     if (Prefs->Config(__T("Donate_Display"))==__T("0") && Download(__T("DonateButton"))==__T("1"))
     {
         Prefs->Config(__T("Donate_Display"))=__T("1");
-        Prefs->Config_Save();
     }
     if (Prefs->Config(__T("Donate_Display"))==__T("1") && Download(__T("DonateButton"))==__T("0"))
     {
         Prefs->Config(__T("Donate_Display"))=__T("0");
-        Prefs->Config_Save();
     }
 
     //Sponsored
@@ -731,20 +728,16 @@ void __fastcall ThreadInternetCheck::Execute()
         Prefs->Config(__T("SponsorBannerWeight"))=BannerWeight.Quote();
     }
 
-    Prefs->Config_Save();
-
     Ztring SponsorBannerInstallGracePeriod=Download(__T("SponsorBannerInstallGracePeriod"));
     if (!SponsorBannerInstallGracePeriod.empty())
     {
         Prefs->Config(__T("SponsorBannerInstallGracePeriod"))=SponsorBannerInstallGracePeriod;
-        Prefs->Config_Save();
     }
 
     Ztring SponsorBannerCloseGracePeriod=Download(__T("SponsorBannerCloseGracePeriod"));
     if (!SponsorBannerCloseGracePeriod.empty())
     {
         Prefs->Config(__T("SponsorBannerCloseGracePeriod"))=SponsorBannerCloseGracePeriod;
-        Prefs->Config_Save();
     }
 
     //Plugins
@@ -752,36 +745,34 @@ void __fastcall ThreadInternetCheck::Execute()
     if (!GraphPlugin64URL.empty())
     {
         Prefs->Config(__T("GraphPlugin64URL"))=GraphPlugin64URL;
-        Prefs->Config_Save();
     }
 
     Ztring GraphPluginURL=Download(__T("GraphPluginURL"));
     if (!GraphPluginURL.empty())
     {
         Prefs->Config(__T("GraphPluginURL"))=GraphPluginURL;
-        Prefs->Config_Save();
     }
 
     Ztring GraphPluginVersion=Download(__T("GraphPluginVersion"));
     if (!GraphPluginVersion.empty())
     {
         Prefs->Config(__T("GraphPluginVersion"))=GraphPluginVersion;
-        Prefs->Config_Save();
     }
 
     Ztring FFmpegPluginURL=Download(__T("FFmpegPluginURL"));
     if (!FFmpegPluginURL.empty())
     {
         Prefs->Config(__T("FFmpegPluginURL"))=FFmpegPluginURL;
-        Prefs->Config_Save();
     }
 
     Ztring FFmpegPluginVersion=Download(__T("FFmpegPluginVersion"));
     if (!FFmpegPluginVersion.empty())
     {
         Prefs->Config(__T("FFmpegPluginVersion"))=FFmpegPluginVersion;
-        Prefs->Config_Save();
     }
+
+    //Saved once, after all the changes
+    Prefs->Config_Save();
 
     //Chargement de pages
     ZtringListList Pages=Download.SubSheet(__T("Url"));
