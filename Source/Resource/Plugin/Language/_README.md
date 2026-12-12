@@ -75,8 +75,9 @@ from a merged catalog.
 
 ## Language names
 
-`LanguageNames.txt` lists each catalog with its `  Language_Name` value
+`_LanguageNames.csv` lists each catalog with its `  Language_Name` value
 (`code;name`, UTF-8), so the Windows GUI can build its language menu without
 opening every catalog. Update it when a catalog is added or renamed, or when its
 `  Language_Name` changes. A catalog missing from the list still appears, the
-GUI then reads its header.
+GUI then reads its header. Files starting with `_` are not catalogs: tools that go
+through the `*.csv` files of this folder skip them.

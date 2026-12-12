@@ -504,11 +504,18 @@ int Preferences::RefreshFilesList(Prefs_t KindOfList)
         //Names come from one list, catalogs are opened only if they are not in it
         const Ztring Folder=BaseFolder+FolderNames[KindOfList]+__T("\\");
         ZtringListList Names;
-        Names.Write(UTF8_File_Read(Folder+__T("LanguageNames.txt")));
+        Names.Write(UTF8_File_Read(Folder+__T("_LanguageNames.csv")));
         FilesList[Prefs_Language_List].clear();
         for (size_t Pos=0; Pos<FilesList[KindOfList].size(); Pos++)
         {
             const Ztring Code=FilesList[KindOfList][Pos].SubString(Folder, __T(".csv"));
+            if (!Code.empty() && Code[0]==__T('_'))
+            {
+                //Files starting with _ are not catalogs
+                FilesList[KindOfList].erase(FilesList[KindOfList].begin()+Pos);
+                Pos--;
+                continue;
+            }
             Ztring Local=Names.Read(Code);
             if (Local.empty())
             {

@@ -197,7 +197,6 @@ Section "SectionPrincipale" SEC01
   SetOutPath "$INSTDIR\Plugin\Language"
   Delete "$INSTDIR\Plugin\Language\gr.csv" ; Renamed to el.csv
   File "..\Resource\Plugin\Language\*.csv"
-  File "..\Resource\Plugin\Language\LanguageNames.txt"
   SetOutPath "$INSTDIR\Plugin\Sheet"
   File "..\Resource\Plugin\Sheet\*.csv"
   SetOutPath "$INSTDIR\Plugin\Tree"
@@ -292,7 +291,6 @@ Section Uninstall
   Delete "$INSTDIR\Plugin\MediaInfo.cfg"
   Delete "$INSTDIR\Plugin\Custom\*.csv"
   Delete "$INSTDIR\Plugin\Language\*.csv"
-  Delete "$INSTDIR\Plugin\Language\LanguageNames.txt"
   Delete "$INSTDIR\Plugin\Sheet\*.csv"
   Delete "$INSTDIR\Plugin\Tree\*.csv"
   Delete "$INSTDIR\Plugin\Graph\Template.html"
