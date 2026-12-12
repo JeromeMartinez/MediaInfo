@@ -72,3 +72,11 @@ See MediaInfoLib's `Source/Doc/CountLocalization.md` for the complete grammar,
 validation limits and fallback behavior. Missing or invalid metadata preserves
 the library's existing language rules; metadata never borrows English rules
 from a merged catalog.
+
+## Language names
+
+`LanguageNames.txt` lists each catalog with its `  Language_Name` value
+(`code;name`, UTF-8), so the Windows GUI can build its language menu without
+opening every catalog. Update it when a catalog is added or renamed, or when its
+`  Language_Name` changes. A catalog missing from the list still appears, the
+GUI then reads its header.
