@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Lesapan (Lossy)
 Compression_Ratio;Rasio kompresi
 comprprof;Profil RF (compr)
 Conductor;Konduktor
+Conformance_EbuQcCards;Tampilkan kartu item EBU QC di samping pesan kesesuaian dalam HTML
 ConformanceCheck;Uji kesesuaian
 ConformanceErrors;Galat kesesuaian
 ConformanceInfos;Informasi kesesuaian

@@ -507,6 +507,13 @@
            </property>
           </widget>
          </item>
+         <item row="21" column="0" colspan="2">
+          <widget class="QCheckBox" name="conformanceEbuQcCards">
+           <property name="text">
+            <string>Conformance_EbuQcCards</string>
+           </property>
+          </widget>
+         </item>
          <item row="6" column="0" rowspan="2" colspan="2">
           <layout class="QHBoxLayout" name="horizontalLayout_3">
            <property name="leftMargin">

@@ -920,6 +920,7 @@ void MainWindow::applySettings() {
 
     C->Menu_Option_Preferences_Option(__T("LegacyStreamDisplay"), settings->value("legacyStreamDisplay",false).toBool() ? __T("1") : __T("0"));
     C->Menu_Option_Preferences_Option(__T("Cover_Data"), settings->value("coverData",false).toBool() ? __T("base64") : __T(""));
+    C->Menu_Option_Preferences_Option(__T("Conformance_EbuQcCards"), settings->value("conformanceEbuQcCards",false).toBool() ? __T("1") : __T("0"));
     C->Menu_Option_Preferences_Option(__T("File_TestContinuousFileNames"), settings->value("testContinuousFileNames",false).toBool() ? __T("1") : __T("0"));
 
     qApp->removeTranslator(translator);

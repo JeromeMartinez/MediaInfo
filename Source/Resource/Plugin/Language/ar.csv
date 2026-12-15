@@ -464,6 +464,7 @@ Compression_Mode_Lossy;مع فقد
 Compression_Ratio;نسبة الضغط
 comprprof;بروفايل RF (compr)
 Conductor;قائد الاوركسترا
+Conformance_EbuQcCards;إظهار بطاقات عناصر EBU QC بجانب رسائل المطابقة في HTML
 ConformanceCheck;فحص المطابقة
 ConformanceErrors;أخطاء المطابقة
 ConformanceInfos;معلومات المطابقة

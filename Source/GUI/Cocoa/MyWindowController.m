@@ -586,6 +586,12 @@ NSString* TextKindToNSString(ViewMenu_Kind kind)
 		[mediaList setOption:@"File_DisplayCaptions" withValue:value];
 	}
 
+	if ([[NSUserDefaults standardUserDefaults] objectForKey:@"conformanceEbuQcCards"]!=nil)
+	{
+		BOOL value = [[NSUserDefaults standardUserDefaults] boolForKey:@"conformanceEbuQcCards"];
+		[oMediaInfoList setOptionStatic:@"Conformance_EbuQcCards" withValue:(value?@"1":@"0")];
+	}
+
 	NSInteger oldCount = [mediaList count];
 
 	if([URLs count]==1 && [[NSFileManager defaultManager] fileExistsAtPath:[URLs[0] path]]) {

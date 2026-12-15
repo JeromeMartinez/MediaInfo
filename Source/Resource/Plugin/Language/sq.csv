@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Me humbje
 Compression_Ratio;Raporti i kompresimit
 comprprof;Profili RF (compr)
 Conductor;Dirigjenti
+Conformance_EbuQcCards;Trego kartat e elementeve EBU QC pranë mesazheve të konformitetit në HTML
 ConformanceCheck;Kontrolli i konformitetit
 ConformanceErrors;Gabimet e konformitetit
 ConformanceInfos;Informacionet e konformitetit

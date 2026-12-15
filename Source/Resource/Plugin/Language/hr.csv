@@ -389,6 +389,7 @@ Compression_Mode_Lossy;S gubicima
 Compression_Ratio;Omjer sažimanja
 comprprof;RF profil (compr)
 Conductor;Ravnatelj
+Conformance_EbuQcCards;Prikazati kartice stavki EBU QC uz poruke o sukladnosti u HTML-u
 ConformanceCheck;Provjera sukladnosti
 ConformanceErrors;Pogreške sukladnosti
 ConformanceInfos;Informacije o sukladnosti

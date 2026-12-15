@@ -389,6 +389,7 @@ Compression_Mode_Lossy;非可逆
 Compression_Ratio;圧縮比
 comprprof;RF（compr）プロファイル
 Conductor;指揮
+Conformance_EbuQcCards;HTMLで適合性メッセージの横にEBU QC項目のカードを表示
 ConformanceCheck;適合性の確認
 ConformanceErrors;適合性エラー
 ConformanceInfos;適合性情報

@@ -324,6 +324,15 @@ void __fastcall TPreferencesF::Advanced_InformTimestampClick(TObject *Sender)
 }
 
 //---------------------------------------------------------------------------
+void __fastcall TPreferencesF::Advanced_ConformanceEbuQcCardsClick(TObject *Sender)
+{
+    if (Advanced_ConformanceEbuQcCards->Checked)
+        Prefs->Config(__T("Conformance_EbuQcCards"), 1)=__T("1");
+    else
+        Prefs->Config(__T("Conformance_EbuQcCards"), 1)=__T("0");
+}
+
+//---------------------------------------------------------------------------
 void __fastcall TPreferencesF::Advanced_EnableFfmpegClick(TObject *Sender)
 {
     if (Advanced_EnableFfmpeg->Checked)
@@ -540,6 +549,7 @@ void __fastcall TPreferencesF::Setup_AdvancedShow(TObject *Sender)
     Advanced_CloseAllAuto->Checked=Prefs->Config(__T("CloseAllAuto")).To_int32s();
     Advanced_InformVersion->Checked=Prefs->Config(__T("InformVersion")).To_int32s();
     Advanced_InformTimestamp->Checked=Prefs->Config(__T("InformTimestamp")).To_int32s();
+    Advanced_ConformanceEbuQcCards->Checked=Prefs->Config(__T("Conformance_EbuQcCards")).To_int32s();
     Advanced_EnableFfmpeg->Checked=Prefs->Config(__T("EnableFfmpeg")).To_int32s();
     Advanced_LegacyStreamDisplay->Checked=Prefs->Config(__T("LegacyStreamDisplay")).To_int32s();
 
@@ -654,6 +664,7 @@ void __fastcall TPreferencesF::GUI_Configure()
     Advanced_CloseAllAuto->Caption=Prefs->Translate(__T("Close all before open")).c_str();
     Advanced_InformVersion->Caption=Prefs->Translate(__T("Add version to text output")).c_str();
     Advanced_InformTimestamp->Caption=Prefs->Translate(__T("Add creation date to text output")).c_str();
+    Advanced_ConformanceEbuQcCards->Caption=Prefs->Translate(__T("Conformance_EbuQcCards")).c_str();
     Advanced_EnableFfmpeg->Caption=Prefs->Translate(__T("Enable FFmpeg plugin")).c_str();
     Advanced_LegacyStreamDisplay->Caption=Prefs->Translate(__T("LegacyStreamDisplay")).c_str();
     Advanced_DisplayCaptions_Caption->Caption=Prefs->Translate(__T("DisplayCaptions")).c_str();

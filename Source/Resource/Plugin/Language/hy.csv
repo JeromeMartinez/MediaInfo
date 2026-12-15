@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Կորստով
 Compression_Ratio;Սեղման աստիճանը
 comprprof;RF (compr) պրոֆիլը
 Conductor;Դիրիժորը
+Conformance_EbuQcCards;Ցուցադրել EBU QC տարրերի քարտերը համապատասխանության հաղորդագրությունների կողքին HTML-ում
 ConformanceCheck;Համապատասխանության ստուգում
 ConformanceErrors;Համապատասխանության սխալներ
 ConformanceInfos;Համապատասխանության տեղեկություններ

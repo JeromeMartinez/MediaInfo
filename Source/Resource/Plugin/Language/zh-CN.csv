@@ -389,6 +389,7 @@ Compression_Mode_Lossy;有损
 Compression_Ratio;压缩比
 comprprof;RF (压缩) 配置文件
 Conductor;指挥
+Conformance_EbuQcCards;在 HTML 中的一致性消息旁显示 EBU QC 项目卡片
 ConformanceCheck;一致性检查
 ConformanceErrors;一致性错误
 ConformanceInfos;一致性信息

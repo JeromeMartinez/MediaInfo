@@ -389,6 +389,7 @@ Compression_Mode_Lossy;veszteséges
 Compression_Ratio;Tömörítési arány
 comprprof;RF (compr) profil
 Conductor;Vezényel
+Conformance_EbuQcCards;Az EBU QC elemek kártyáinak megjelenítése a megfelelőségi üzenetek mellett a HTML kimenetben
 ConformanceCheck;Megfelelőségi ellenőrzés
 ConformanceErrors;Megfelelőségi hibák
 ConformanceInfos;Megfelelőségi információk

@@ -389,6 +389,7 @@ Compression_Mode_Lossy;დანაკარგებით
 Compression_Ratio;შეკუმშვის რატიო
 comprprof;RF (compr) პროფილი
 Conductor;დირიჟორი
+Conformance_EbuQcCards;EBU QC ელემენტების ბარათების ჩვენება შესაბამისობის შეტყობინებების გვერდით HTML-ში
 ConformanceCheck;შესაბამისობის შემოწმება
 ConformanceErrors;შესაბამისობის შეცდომები
 ConformanceInfos;შესაბამისობის ინფორმაცია

@@ -149,9 +149,13 @@ GUI_Preference_Panel_Advanced::GUI_Preference_Panel_Advanced(wxWindow* Parent, G
                                  wxDefaultSize, WXSIZEOF(DisplayCaptionsOptions), DisplayCaptionsOptions, wxCB_READONLY);
     DisplayCaptionsComboBox->Bind(wxEVT_COMBOBOX, &GUI_Preference_Panel_Advanced::ChangeCaptionsDisplayOption, this);
 
+    // EBU QC item cards in the HTML output
+    ConformanceEbuQcCardsCheckBox=new wxCheckBox(this, wxID_ANY, wxT("Show EBU QC item cards next to conformance messages in HTML"));
+    ConformanceEbuQcCardsCheckBox->Bind(wxEVT_CHECKBOX, &GUI_Preference_Panel_Advanced::ChangeConformanceEbuQcCards, this);
 
     Sizer->Add(DisplayCaptionsLabel, 0, wxALL | wxALIGN_LEFT, 20);
     Sizer->Add(DisplayCaptionsComboBox, 0, wxALL | wxEXPAND, 20);
+    Sizer->Add(ConformanceEbuQcCardsCheckBox, 0, wxALL | wxALIGN_LEFT, 20);
     SetSizerAndFit(Sizer);
 }
 
@@ -169,6 +173,8 @@ bool GUI_Preference_Panel_Advanced::TransferDataToWindow()
         DisplayCaptionsComboBox->SetSelection(2);
     else
         DisplayCaptionsComboBox->SetSelection(1);
+
+    ConformanceEbuQcCardsCheckBox->SetValue(Config->ReadBool(wxT("/Conformance_EbuQcCards"), false));
 
     return true;
 }
@@ -188,6 +194,8 @@ bool GUI_Preference_Panel_Advanced::TransferDataFromWindow()
         default: Config->Write(wxT("/DisplayCaptions"), wxT("Command")); break;
     }
 
+    Config->Write(wxT("/Conformance_EbuQcCards"), ConformanceEbuQcCardsCheckBox->GetValue());
+
     Main->View_Refresh();
 
     return true;
@@ -202,6 +210,12 @@ void GUI_Preference_Panel_Advanced::UpdateSettingsIfNecessary()
 
 //---------------------------------------------------------------------------
 void GUI_Preference_Panel_Advanced::ChangeCaptionsDisplayOption(wxCommandEvent&)
+{
+    UpdateSettingsIfNecessary();
+}
+
+//---------------------------------------------------------------------------
+void GUI_Preference_Panel_Advanced::ChangeConformanceEbuQcCards(wxCommandEvent&)
 {
     UpdateSettingsIfNecessary();
 }

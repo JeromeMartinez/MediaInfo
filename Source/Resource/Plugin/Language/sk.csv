@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Stratový
 Compression_Ratio;Kompresný pomer
 comprprof;Profil RF (compr)
 Conductor;Dirigent
+Conformance_EbuQcCards;Zobraziť karty položiek EBU QC vedľa správ o zhode v HTML
 ConformanceCheck;Kontrola zhody
 ConformanceErrors;Chyby zhody
 ConformanceInfos;Informácie o zhode

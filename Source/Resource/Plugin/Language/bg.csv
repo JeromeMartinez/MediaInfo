@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Със загуби
 Compression_Ratio;Степен на компресия
 comprprof;RF профил (compr)
 Conductor;Диригент
+Conformance_EbuQcCards;Показвай картите на елементите на EBU QC до съобщенията за съответствие в HTML
 ConformanceCheck;Проверка за съответствие
 ConformanceErrors;Грешки в съответствието
 ConformanceInfos;Информация за съответствието

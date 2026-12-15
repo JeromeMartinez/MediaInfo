@@ -225,5 +225,7 @@ void GUI_Main::View_Refresh()
     else if (displayCaptionsOption==wxT("Stream"))
         C->MI->Option(__T("File_DisplayCaptions"), __T("Stream"));
 
+    C->MI->Option(__T("Conformance_EbuQcCards"), pConfig->ReadBool(wxT("/Conformance_EbuQcCards"), false)?__T("1"):__T("0"));
+
     View->GUI_Refresh();
 }

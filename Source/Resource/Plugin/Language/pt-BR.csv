@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Com perdas
 Compression_Ratio;Taxa de Compressão
 comprprof;Perfil RF (compr)
 Conductor;Regente
+Conformance_EbuQcCards;Exibir os cartões dos itens EBU QC ao lado das mensagens de conformidade em HTML
 ConformanceCheck;Verificação de conformidade
 ConformanceErrors;Erros de conformidade
 ConformanceInfos;Informação de conformidade

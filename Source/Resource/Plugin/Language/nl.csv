@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Met verlies
 Compression_Ratio;Compressieverhouding
 comprprof;RF-profiel (compr)
 Conductor;Dirigent
+Conformance_EbuQcCards;Kaarten van EBU QC-items naast conformiteitsmeldingen tonen in HTML
 ConformanceCheck;Conformiteitscontrole
 ConformanceErrors;Conformiteitsfouten
 ConformanceInfos;Conformiteitsinformatie

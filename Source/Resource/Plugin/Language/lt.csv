@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Su nuostoliais
 Compression_Ratio;Glaudinimo laipsnis
 comprprof;RF (compr) profilis
 Conductor;Dirigentas
+Conformance_EbuQcCards;Rodyti EBU QC elementų korteles šalia atitikties pranešimų HTML formate
 ConformanceCheck;Atitikties patikra
 ConformanceErrors;Atitikties klaidos
 ConformanceInfos;Atitikties informacija

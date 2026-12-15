@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Stratna
 Compression_Ratio;Stopień kompresji
 comprprof;Profil RF (compr)
 Conductor;Dyrygent
+Conformance_EbuQcCards;Pokaż karty elementów EBU QC obok komunikatów o zgodności w HTML
 ConformanceCheck;Sprawdzanie zgodności
 ConformanceErrors;Błędy zgodności
 ConformanceInfos;Informacje o zgodności

@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Cu pierderi
 Compression_Ratio;Rată de compresie
 comprprof;Profil RF (compr)
 Conductor;Dirijor
+Conformance_EbuQcCards;Afișează fișele elementelor EBU QC lângă mesajele de conformitate în HTML
 ConformanceCheck;Verificare de conformitate
 ConformanceErrors;Erori de conformitate
 ConformanceInfos;Informații de conformitate

@@ -190,6 +190,10 @@ static PreferencesWindowController *prefsCtrl = nil;
 
     BOOL savedGraphAdmShowChannelFormats = [[NSUserDefaults standardUserDefaults] boolForKey:@"graphAdmShowChannelFormats"];
     [graphAdmShowChannelFormats setState:savedGraphAdmShowChannelFormats?NSControlStateValueOn:NSControlStateValueOff];
+
+    // EBU QC item cards in the HTML output
+    BOOL savedConformanceEbuQcCards = [[NSUserDefaults standardUserDefaults] boolForKey:@"conformanceEbuQcCards"];
+    [conformanceEbuQcCards setState:savedConformanceEbuQcCards?NSControlStateValueOn:NSControlStateValueOff];
 }
 
 - (void)layoutGeneralPreferences {
@@ -331,6 +335,12 @@ static PreferencesWindowController *prefsCtrl = nil;
 - (IBAction)graphAdmShowChannelFormatsClicked:(id)sender {
     BOOL newGraphAdmShowChannelFormats = [graphAdmShowChannelFormats state]==NSControlStateValueOn?TRUE:FALSE;
     [[NSUserDefaults standardUserDefaults] setBool:newGraphAdmShowChannelFormats forKey:@"graphAdmShowChannelFormats"];
+}
+
+- (IBAction)conformanceEbuQcCardsClicked:(id)sender {
+    BOOL newConformanceEbuQcCards = [conformanceEbuQcCards state]==NSControlStateValueOn?TRUE:FALSE;
+    [[NSUserDefaults standardUserDefaults] setBool:newConformanceEbuQcCards forKey:@"conformanceEbuQcCards"];
+    [oMediaInfoList setOptionStatic:@"Conformance_EbuQcCards" withValue:(newConformanceEbuQcCards?@"1":@"0")];
 }
 
 @end

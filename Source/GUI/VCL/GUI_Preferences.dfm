@@ -4,7 +4,7 @@ object PreferencesF: TPreferencesF
   BorderIcons = []
   BorderStyle = bsDialog
   Caption = 'Preferences'
-  ClientHeight = 225
+  ClientHeight = 242
   ClientWidth = 850
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -17,7 +17,7 @@ object PreferencesF: TPreferencesF
   TextHeight = 14
   object OK: TButton
     Left = 720
-    Top = 192
+    Top = 209
     Width = 122
     Height = 27
     Caption = 'OK'
@@ -30,7 +30,7 @@ object PreferencesF: TPreferencesF
     Left = 0
     Top = 0
     Width = 176
-    Height = 184
+    Height = 201
     Indent = 19
     ParentShowHint = False
     ReadOnly = True
@@ -54,7 +54,7 @@ object PreferencesF: TPreferencesF
   end
   object Cancel: TButton
     Left = 593
-    Top = 192
+    Top = 209
     Width = 121
     Height = 27
     Cancel = True
@@ -66,7 +66,7 @@ object PreferencesF: TPreferencesF
     Left = 176
     Top = 0
     Width = 666
-    Height = 186
+    Height = 203
     ActivePage = Setup
     MultiLine = True
     TabHeight = 22
@@ -202,7 +202,7 @@ object PreferencesF: TPreferencesF
       OnShow = Setup_AdvancedShow
       object Advanced_DisplayCaptions_Caption: TLabel
         Left = 2
-        Top = 125
+        Top = 142
         Width = 141
         Height = 14
         Caption = 'Handling of 608/708 streams:'
@@ -252,9 +252,18 @@ object PreferencesF: TPreferencesF
         TabOrder = 6
         OnClick = Advanced_InformTimestampClick
       end
-      object Advanced_EnableFfmpeg: TCheckBox
+      object Advanced_ConformanceEbuQcCards: TCheckBox
         Left = 2
         Top = 85
+        Width = 658
+        Height = 18
+        Caption = 'Show EBU QC item cards next to conformance messages in HTML'
+        TabOrder = 8
+        OnClick = Advanced_ConformanceEbuQcCardsClick
+      end
+      object Advanced_EnableFfmpeg: TCheckBox
+        Left = 2
+        Top = 102
         Width = 658
         Height = 18
         Caption = 'Enable FFmpeg plugin'
@@ -263,7 +272,7 @@ object PreferencesF: TPreferencesF
       end
       object Advanced_DisplayCaptions_Sel: TComboBox
         Left = 303
-        Top = 122
+        Top = 139
         Width = 352
         Height = 22
         Style = csDropDownList
@@ -277,7 +286,7 @@ object PreferencesF: TPreferencesF
       end
       object Advanced_LegacyStreamDisplay: TCheckBox
         Left = 2
-        Top = 102
+        Top = 119
         Width = 658
         Height = 18
         Caption = 'LegacyStreamDisplay'

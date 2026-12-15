@@ -20,6 +20,7 @@
     IBOutlet NSPopUpButton *textSizeCombo;
     IBOutlet NSButton *graphAdmShowTrackUIDs;
     IBOutlet NSButton *graphAdmShowChannelFormats;
+    IBOutlet NSButton *conformanceEbuQcCards;
     IBOutlet NSButton *subscribeButton;
     IBOutlet NSPopUpButton *displayCaptionsCombo;
     NSMutableArray *observers;

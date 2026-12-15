@@ -87,6 +87,7 @@ Preferences::Preferences(QSettings* settings, Core* C, QWidget *parent) :
     ui->displayCaptions->setCurrentIndex(settings->value("displayCaptions",1).toInt());
     ui->legacyStreamDisplay->setChecked(settings->value("legacyStreamDisplay",false).toBool());
     ui->coverData->setChecked(settings->value("coverData",false).toBool());
+    ui->conformanceEbuQcCards->setChecked(settings->value("conformanceEbuQcCards",false).toBool());
     ui->testContinuousFileNames->setChecked(settings->value("testContinuousFileNames",false).toBool());
     ui->enableFFmpeg->setChecked(settings->value("enableFFmpeg",false).toBool());
     ui->Graph_Adm_ShowTrackUIDs->setChecked(settings->value("Graph_Adm_ShowTrackUIDs",false).toBool());
@@ -171,6 +172,7 @@ void Preferences::saveSettings() {
     settings->setValue("displayCaptions",ui->displayCaptions->currentIndex());
     settings->setValue("legacyStreamDisplay",ui->legacyStreamDisplay->isChecked());
     settings->setValue("coverData",ui->coverData->isChecked());
+    settings->setValue("conformanceEbuQcCards",ui->conformanceEbuQcCards->isChecked());
     settings->setValue("testContinuousFileNames",ui->testContinuousFileNames->isChecked());
     settings->setValue("enableFFmpeg",ui->enableFFmpeg->isChecked());
     settings->setValue("Graph_Adm_ShowTrackUIDs",ui->Graph_Adm_ShowTrackUIDs->isChecked());

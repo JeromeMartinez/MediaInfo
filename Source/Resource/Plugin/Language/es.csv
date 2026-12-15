@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Con pérdidas
 Compression_Ratio;Relación de compresión
 comprprof;Perfil de RF (compr)
 Conductor;Director de orquesta
+Conformance_EbuQcCards;Mostrar las fichas de los elementos EBU QC junto a los mensajes de conformidad en HTML
 ConformanceCheck;Comprobación de conformidad
 ConformanceErrors;Errores de conformidad
 ConformanceInfos;Información de conformidad

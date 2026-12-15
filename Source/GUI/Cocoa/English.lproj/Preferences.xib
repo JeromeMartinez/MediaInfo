@@ -9,6 +9,7 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="PreferencesWindowController">
             <connections>
+                <outlet property="conformanceEbuQcCards" destination="Ebq-Cd-Btn" id="Ebq-Cd-Out"/>
                 <outlet property="displayCaptionsCombo" destination="YiQ-ue-k2j" id="YY5-lp-ACy"/>
                 <outlet property="graphAdmShowChannelFormats" destination="SRz-4F-F2V" id="MST-K8-oSS"/>
                 <outlet property="graphAdmShowTrackUIDs" destination="UWP-Ms-fVg" id="8uz-It-VNh"/>
@@ -215,6 +216,17 @@
                                                 <action selector="captionsOptionChanged:" target="-2" id="8GD-WQ-DlJ"/>
                                             </connections>
                                         </popUpButton>
+                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ebq-Cd-Btn">
+                                            <rect key="frame" x="17" y="158" width="539" height="18"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="check" title="Show EBU QC item cards next to conformance messages in HTML" bezelStyle="regularSquare" imagePosition="left" inset="2" id="Ebq-Cd-Cel">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="conformanceEbuQcCardsClicked:" target="-2" id="Ebq-Cd-Act"/>
+                                            </connections>
+                                        </button>
                                     </subviews>
                                 </view>
                             </tabViewItem>

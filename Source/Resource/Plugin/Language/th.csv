@@ -389,6 +389,7 @@ Compression_Mode_Lossy;สูญเสียข้อมูล
 Compression_Ratio;อัตราส่วนการบีบอัด
 comprprof;โพรไฟล์ RF (compr)
 Conductor;ผู้อำนวยเพลง
+Conformance_EbuQcCards;แสดงการ์ดรายการ EBU QC ถัดจากข้อความความสอดคล้องใน HTML
 ConformanceCheck;การตรวจสอบความสอดคล้อง
 ConformanceErrors;ข้อผิดพลาดด้านความสอดคล้อง
 ConformanceInfos;ข้อมูลด้านความสอดคล้อง

@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Με απώλειες
 Compression_Ratio;Λόγος συμπίεσης
 comprprof;Προφίλ RF (compr)
 Conductor;Μαέστρος
+Conformance_EbuQcCards;Εμφάνιση καρτών στοιχείων EBU QC δίπλα στα μηνύματα συμμόρφωσης σε HTML
 ConformanceCheck;Έλεγχος συμμόρφωσης
 ConformanceErrors;Σφάλματα συμμόρφωσης
 ConformanceInfos;Πληροφορίες συμμόρφωσης

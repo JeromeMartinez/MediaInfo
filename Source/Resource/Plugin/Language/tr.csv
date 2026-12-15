@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Kayıplı
 Compression_Ratio;Sıkıştırma oranı
 comprprof;comprprof
 Conductor;Orkestra şefi
+Conformance_EbuQcCards;HTML çıktısında uygunluk mesajlarının yanında EBU QC öğe kartlarını göster
 ConformanceCheck;Uygunluk Denetimi
 ConformanceErrors;Uygunluk Hataları
 ConformanceInfos;Uygunluk Bilgileri

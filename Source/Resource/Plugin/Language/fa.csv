@@ -389,6 +389,7 @@ Compression_Mode_Lossy;با اتلاف
 Compression_Ratio;نرخ فشردگی
 comprprof;پروفایل RF (compr)
 Conductor;رهبر ارکستر
+Conformance_EbuQcCards;نمایش کارت‌های آیتم‌های EBU QC در کنار پیام‌های انطباق در HTML
 ConformanceCheck;بررسی انطباق
 ConformanceErrors;خطاهای انطباق
 ConformanceInfos;اطلاعات انطباق

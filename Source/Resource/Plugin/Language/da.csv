@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Med tab
 Compression_Ratio;Komprimeringsforhold
 comprprof;RF-profil (compr)
 Conductor;Dirigent
+Conformance_EbuQcCards;Vis kort for EBU QC-elementer ved siden af overensstemmelsesmeddelelser i HTML
 ConformanceCheck;Overensstemmelseskontrol
 ConformanceErrors;Overensstemmelsesfejl
 ConformanceInfos;Overensstemmelsesoplysninger

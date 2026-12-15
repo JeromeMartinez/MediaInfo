@@ -43,6 +43,7 @@ __published:    // IDE-managed Components
     TCheckBox *Advanced_CloseAllAuto;
     TCheckBox *Advanced_InformVersion;
     TCheckBox *Advanced_InformTimestamp;
+    TCheckBox *Advanced_ConformanceEbuQcCards;
     TCheckBox *Advanced_EnableFfmpeg;
     TLabel *Advanced_DisplayCaptions_Caption;
     TComboBox *Advanced_DisplayCaptions_Sel;
@@ -97,6 +98,7 @@ __published:    // IDE-managed Components
     void __fastcall Advanced_CloseAllAutoClick(TObject *Sender);
     void __fastcall Advanced_InformVersionClick(TObject *Sender);
     void __fastcall Advanced_InformTimestampClick(TObject *Sender);
+    void __fastcall Advanced_ConformanceEbuQcCardsClick(TObject *Sender);
     void __fastcall Advanced_EnableFfmpegClick(TObject *Sender);
     void __fastcall Advanced_DisplayCaptions_SelChange(TObject *Sender);
     void __fastcall Graph_Adm_ShowTrackUIDsClick(TObject *Sender);

@@ -22,6 +22,7 @@
 //---------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------
+class wxCheckBox;
 class wxChoice;
 class wxComboBox;
 class wxStaticText;
@@ -66,10 +67,12 @@ public:
 private:
     void UpdateSettingsIfNecessary();
     void ChangeCaptionsDisplayOption(wxCommandEvent&);
+    void ChangeConformanceEbuQcCards(wxCommandEvent&);
 
     GUI_Main* Main;
     wxStaticText* DisplayCaptionsLabel;
     wxComboBox* DisplayCaptionsComboBox;
+    wxCheckBox* ConformanceEbuQcCardsCheckBox;
 };
 
 

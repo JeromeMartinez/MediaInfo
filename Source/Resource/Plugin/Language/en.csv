@@ -389,6 +389,7 @@ Compression_Mode_Lossy;Lossy
 Compression_Ratio;Compression ratio
 comprprof;RF (compr) profile
 Conductor;Conductor
+Conformance_EbuQcCards;Show EBU QC item cards next to conformance messages in HTML
 ConformanceCheck;Conformance check
 ConformanceErrors;Conformance errors
 ConformanceInfos;Conformance information

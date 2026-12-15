@@ -389,6 +389,7 @@ Compression_Mode_Lossy;有損
 Compression_Ratio;壓縮比
 comprprof;RF (compr) 設定檔
 Conductor;指揮
+Conformance_EbuQcCards;在 HTML 中的符合性訊息旁顯示 EBU QC 項目卡片
 ConformanceCheck;符合性檢查
 ConformanceErrors;符合性錯誤
 ConformanceInfos;符合性資訊

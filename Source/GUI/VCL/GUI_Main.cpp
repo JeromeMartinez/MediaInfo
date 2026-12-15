@@ -392,6 +392,10 @@ void __fastcall TMainF::GUI_Configure()
     if (!Prefs->Config(__T("LegacyStreamDisplay")).empty())
         I->Option_Static(__T("LegacyStreamDisplay"), Prefs->Config(__T("LegacyStreamDisplay")));
 
+    //Options of the outputs
+    if (!Prefs->Config(__T("Conformance_EbuQcCards")).empty())
+        I->Option_Static(__T("Conformance_EbuQcCards"), Prefs->Config(__T("Conformance_EbuQcCards")));
+
     //Menu - View
     OutputFormats_Create();
          if (Prefs->Config(__T("Output"))==__T("Basic")) {M_View_EasyClick(NULL); M_View_Easy->Checked=true;}
