@@ -265,7 +265,7 @@ void LogFile_Action(Core &MI, const MediaInfoNameSpace::String& Inform)
 #elif defined(_WIN32) && defined(__cpp_lib_filesystem)
     auto path = fs::u8path(LogFile_FileName.To_UTF8());
 #else
-    auto path = ZenLib::FileName_To_Native(LogFile_FileName); // Same encoding as the files opened by ZenLib (on Windows, may not have Unicode filepath support)
+    auto path = CLI_FILENAME_TO_NATIVE(LogFile_FileName); // Same encoding as the files opened by ZenLib (on Windows, may not have Unicode filepath support)
 #endif
     std::ofstream File(path, std::ios_base::trunc);
 #endif

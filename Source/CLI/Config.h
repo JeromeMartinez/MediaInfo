@@ -39,6 +39,18 @@
 #endif
 
 //---------------------------------------------------------------------------
+//File names of the system with Unicode (arguments of main(), name of the log file), as ZenLib opens the files: in the encoding of the
+//locale with Ztring::From_Local() and To_Local(), which is what FileName_From_Native() and FileName_To_Native() do there, so also with
+//the versions of libzen without these functions, else (UTF-8 file names, e.g. on macOS) with these functions
+#if defined(UNICODE) && !defined(__APPLE__) && !defined(__ANDROID__) && !defined(ZENLIB_FILENAME_UTF8)
+    #define CLI_FILENAME_FROM_NATIVE(_NAME) ZenLib::Ztring().From_Local(_NAME)
+    #define CLI_FILENAME_TO_NATIVE(_NAME) (_NAME).To_Local()
+#else
+    #define CLI_FILENAME_FROM_NATIVE(_NAME) ZenLib::FileName_From_Native(_NAME)
+    #define CLI_FILENAME_TO_NATIVE(_NAME) ZenLib::FileName_To_Native(_NAME)
+#endif
+
+//---------------------------------------------------------------------------
 //Get command line args in main()
 #ifdef UNICODE
     #ifdef _WIN32
@@ -50,7 +62,7 @@
             std::vector<MediaInfoNameSpace::String> argv; \
             for (int Pos=0; Pos<argc; Pos++) \
             { \
-                    argv.push_back(ZenLib::FileName_From_Native(argv_ansi[Pos])); \
+                    argv.push_back(CLI_FILENAME_FROM_NATIVE(argv_ansi[Pos])); \
             } \
 
     #endif //WIN32
