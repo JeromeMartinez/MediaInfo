@@ -34,6 +34,7 @@ __published:    // IDE-managed Components
     void __fastcall FormResize(TObject *Sender);
 private:    // User declarations
     ZtringListListF EditedLanguage;
+    Ztring EditedLanguage_FileName;
 public:     // User declarations
     __fastcall TPreferences_LanguageF(TComponent* Owner);
     int Run(const Ztring &Name);

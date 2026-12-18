@@ -56,6 +56,7 @@ public:
 
     //Infos
     ZenLib::Ztring          BaseFolder; //Folder of the Configuration files
+    ZenLib::Ztring          AppFolder;  //Folder of the files provided with the program
     ZenLib::ZtringListListF Config;     //Configuration file
     ZenLib::ZtringList      FilesList[Prefs_Max];  //List of available files for an Item
     ZenLib::ZtringListListF Details[Prefs_Max];
@@ -70,6 +71,7 @@ public:
     int Copy                (Prefs_t KindOfList, const ZenLib::Ztring &From, const ZenLib::Ztring &To);
     int Load                (Prefs_t KindOfList, const ZenLib::Ztring &Name);
     int Remove              (Prefs_t KindOfList, const ZenLib::Ztring &Name);
+    ZenLib::Ztring Language_FileName(const ZenLib::Ztring &Name); //Language file provided with the program, else the one in the configuration folder
 
     //Related to user preferences - Action only if Preferences are OK
     int InternetCheck       (); //Test if there is new update

@@ -152,6 +152,10 @@ int Preferences::Config_Load()
 {
     int Retour=1;
 
+    //Folder of the files provided with the program
+    AppFolder=Application->ExeName.c_str();
+    AppFolder=AppFolder.substr(0, AppFolder.rfind(__T("\\"))+1)+__T("Plugin\\");
+
     //Base folder
     if (!AppData_Get(BaseFolder))
         return 1;
@@ -173,7 +177,7 @@ int Preferences::Config_Load()
             Dir::Create(BaseFolder+FolderNames[Pos]);
 
     //Default language
-    if (!File::Exists(BaseFolder+__T("Language\\en.csv")))
+    if (!File::Exists(Language_FileName(__T("en"))))
         Create(Prefs_Language, __T("en"));
     Load(Prefs_Language_English, __T("en"));
 
@@ -193,20 +197,7 @@ int Preferences::Config_Load()
         File::Delete(BaseFolder+__T("Language\\gr.csv"));
 
     RefreshFilesList(Prefs_Language);
-	{
-		//Now we prioritize language files in the app dir instead of the language files in the user dir
-		//TODO: forbid edit of default language files
-		ZenLib::Ztring BaseFolderOld=BaseFolder;
-		BaseFolder=Application->ExeName.c_str();
-		BaseFolder=BaseFolder.substr(0, BaseFolder.rfind(__T("\\"))+1);
-		if (!Dir::Exists(BaseFolder+__T("Plugin")))
-			Dir::Create(BaseFolder+__T("Plugin"));
-		BaseFolder+=__T("Plugin\\");
-		int Loaded=Load(Prefs_Language, Config(FolderNames[Prefs_Language]));
-		BaseFolder=BaseFolderOld;
-		if (Loaded<0) //Not in the app dir
-			Load(Prefs_Language, Config(FolderNames[Prefs_Language]));
-	}
+    Load(Prefs_Language, Config(FolderNames[Prefs_Language]));
     RefreshFilesList(Prefs_Sheet);
     Load(Prefs_Sheet, Config(FolderNames[Prefs_Sheet]));
     RefreshFilesList(Prefs_Tree);
@@ -348,18 +339,38 @@ int Preferences::Config_Save()
         NewBaseFolder+=__T("\\MediaInfo");
         if (!Dir::Exists(NewBaseFolder) || !Dir::Exists(NewBaseFolder+__T("\\Plugin")))
         {
-            Dir::Create(BaseFolder);
+            Dir::Create(NewBaseFolder);
+            Dir::Create(NewBaseFolder+__T("\\Plugin"));
 
-            Ztring From=BaseFolder+__T('\0');
-            Ztring To=NewBaseFolder+__T("\\Plugin\0");
+            //Copy of the content of the folder, except the language files which are read from the program folder
+            Ztring From;
+            WIN32_FIND_DATA Find;
+            HANDLE FindHandle=FindFirstFile((BaseFolder+__T("*")).c_str(), &Find);
+            if (FindHandle!=INVALID_HANDLE_VALUE)
+            {
+                do
+                {
+                    const Ztring Name=Find.cFileName;
+                    if (Name!=__T(".") && Name!=__T("..") && Name!=FolderNames[Prefs_Language])
+                        From+=BaseFolder+Name+__T('\0');
+                }
+                while (FindNextFile(FindHandle, &Find));
+                FindClose(FindHandle);
+            }
+            if (!From.empty())
+            {
+                From+=__T('\0'); //List ends with 2 null characters
+                Ztring To=NewBaseFolder+__T("\\Plugin");
+                To+=__T('\0');
 
-            SHFILEOPSTRUCT s = { 0 };
-            s.hwnd = NULL;
-            s.wFunc = FO_COPY;
-            s.fFlags = FOF_SILENT;
-            s.pFrom = From.c_str();
-            s.pTo = To.c_str();
-            SHFileOperation(&s);
+                SHFILEOPSTRUCT s = { 0 };
+                s.hwnd = NULL;
+                s.wFunc = FO_COPY;
+                s.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOCONFIRMMKDIR | FOF_NOERRORUI;
+                s.pFrom = From.c_str();
+                s.pTo = To.c_str();
+                SHFileOperation(&s);
+            }
         }
 
         BaseFolder=NewBaseFolder+__T("\\Plugin\\");
@@ -445,12 +456,23 @@ int Preferences::Copy(Prefs_t KindOfList, const ZenLib::Ztring &From, const ZenL
 int Preferences::Load(Prefs_t KindOfList, const ZenLib::Ztring &Name)
 {
     //Test if the file exists
-    if (!File::Exists(BaseFolder+FolderNames[KindOfList]+__T("\\")+Name+__T(".csv")))
+    Ztring FileName=KindOfList==Prefs_Language || KindOfList==Prefs_Language_English?Language_FileName(Name):(BaseFolder+FolderNames[KindOfList]+__T("\\")+Name+__T(".csv"));
+    if (!File::Exists(FileName))
         return -1;
 
-    Details[KindOfList].Load(BaseFolder+FolderNames[KindOfList]+__T("\\")+Name+__T(".csv"));
+    Details[KindOfList].Load(FileName);
 
     return 1;
+}
+
+//---------------------------------------------------------------------------
+//Language files provided with the program have priority over the ones in the configuration folder
+Ztring Preferences::Language_FileName(const ZenLib::Ztring &Name)
+{
+    Ztring FileName=AppFolder+FolderNames[Prefs_Language]+__T("\\")+Name+__T(".csv");
+    if (!AppFolder.empty() && File::Exists(FileName))
+        return FileName;
+    return BaseFolder+FolderNames[Prefs_Language]+__T("\\")+Name+__T(".csv");
 }
 
 //---------------------------------------------------------------------------
@@ -493,22 +515,38 @@ static Ztring UTF8_File_Read(const Ztring &FileName, size_t MaxSize=(size_t)-1)
 int Preferences::RefreshFilesList(Prefs_t KindOfList)
 {
     //Default available?
-    if (!File::Exists(BaseFolder+FolderNames[KindOfList]+__T("\\")+DefaultNames[KindOfList]+__T(".csv")))
+    if (!File::Exists(KindOfList==Prefs_Language?Language_FileName(DefaultNames[KindOfList]):(BaseFolder+FolderNames[KindOfList]+__T("\\")+DefaultNames[KindOfList]+__T(".csv"))))
         Create(KindOfList, DefaultNames[KindOfList]);
 
     //Listing
     FilesList[KindOfList]=Dir::GetAllFileNames(BaseFolder+FolderNames[KindOfList]+__T("\\")+__T("*.csv"));
     if (KindOfList==Prefs_Language)
     {
+        //Special case : Languages, catalogs provided with the program and catalogs of the user, by code
+        const Ztring Folder=BaseFolder+FolderNames[KindOfList]+__T("\\");
+        for (size_t Pos=0; Pos<FilesList[KindOfList].size(); Pos++)
+            FilesList[KindOfList][Pos]=FilesList[KindOfList][Pos].SubString(Folder, __T(".csv"));
+        if (!AppFolder.empty() && AppFolder!=BaseFolder)
+        {
+            const Ztring AppLanguageFolder=AppFolder+FolderNames[KindOfList]+__T("\\");
+            ZtringList AppFiles=Dir::GetAllFileNames(AppLanguageFolder+__T("*.csv"));
+            for (size_t Pos=0; Pos<AppFiles.size(); Pos++)
+            {
+                const Ztring Code=AppFiles[Pos].SubString(AppLanguageFolder, __T(".csv"));
+                if (FilesList[KindOfList].Find(Code)==Error)
+                    FilesList[KindOfList].push_back(Code);
+            }
+            FilesList[KindOfList].Sort();
+        }
+
         //Special case : Languages, should show the name of language in the local version
         //Names come from one list, catalogs are opened only if they are not in it
-        const Ztring Folder=BaseFolder+FolderNames[KindOfList]+__T("\\");
         ZtringListList Names;
-        Names.Write(UTF8_File_Read(Folder+__T("_LanguageNames.csv")));
+        Names.Write(UTF8_File_Read(Language_FileName(__T("_LanguageNames"))));
         FilesList[Prefs_Language_List].clear();
         for (size_t Pos=0; Pos<FilesList[KindOfList].size(); Pos++)
         {
-            const Ztring Code=FilesList[KindOfList][Pos].SubString(Folder, __T(".csv"));
+            const Ztring Code=FilesList[KindOfList][Pos];
             if (!Code.empty() && Code[0]==__T('_'))
             {
                 //Files starting with _ are not catalogs
@@ -521,13 +559,13 @@ int Preferences::RefreshFilesList(Prefs_t KindOfList)
             {
                 //Not in the list, the name is in the header of the catalog
                 ZtringListList Header;
-                Header.Write(UTF8_File_Read(FilesList[KindOfList][Pos], 4096));
+                Header.Write(UTF8_File_Read(Language_FileName(Code), 4096));
                 Local=Header.Read(__T("  Language_Name"));
             }
             if (Local.empty())
             {
                 ZtringListListF Lang;
-                Lang.Load(FilesList[KindOfList][Pos]);
+                Lang.Load(Language_FileName(Code));
                 Local=Lang.Read(__T("  Language_Name"));
             }
             if (Local.size()==0)
@@ -543,9 +581,10 @@ int Preferences::RefreshFilesList(Prefs_t KindOfList)
         }
     }
 
-    //Only name
-    for (size_t Pos=0; Pos<FilesList[KindOfList].size(); Pos++)
-        FilesList[KindOfList][Pos]=FilesList[KindOfList][Pos].SubString(BaseFolder+FolderNames[KindOfList]+__T("\\"), __T(".csv"));
+    else
+        //Only name
+        for (size_t Pos=0; Pos<FilesList[KindOfList].size(); Pos++)
+            FilesList[KindOfList][Pos]=FilesList[KindOfList][Pos].SubString(BaseFolder+FolderNames[KindOfList]+__T("\\"), __T(".csv"));
 
     return 1;
 }

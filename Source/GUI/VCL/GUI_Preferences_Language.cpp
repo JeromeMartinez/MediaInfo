@@ -38,14 +38,15 @@ void __fastcall TPreferences_LanguageF::GrilleKeyUp(TObject *Sender,
 //---------------------------------------------------------------------------
 void __fastcall TPreferences_LanguageF::OKClick(TObject *Sender)
 {
-    EditedLanguage.Save();
+    EditedLanguage.Save(EditedLanguage_FileName);
 }
 //---------------------------------------------------------------------------
 int TPreferences_LanguageF::Run(const Ztring &Name)
 {
     ZtringListListF Default;
-    Default.Load(Prefs->BaseFolder+Prefs->FolderNames[Prefs_Language]+__T("\\")+Prefs->DefaultNames[Prefs_Language]+__T(".csv"));
-    EditedLanguage.Load(Prefs->BaseFolder+Prefs->FolderNames[Prefs_Language]+__T("\\")+Name+__T(".csv"));
+    Default.Load(Prefs->Language_FileName(Prefs->DefaultNames[Prefs_Language]));
+    EditedLanguage.Load(Prefs->Language_FileName(Name));
+    EditedLanguage_FileName=Prefs->BaseFolder+Prefs->FolderNames[Prefs_Language]+__T("\\")+Name+__T(".csv"); //Edits are saved in the configuration folder
     Grille->RowCount=Default.size()+1;
     Grille->Cells[0][0]="Program name";
     Grille->Cells[1][0]="Default translation";
