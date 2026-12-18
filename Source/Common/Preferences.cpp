@@ -83,6 +83,23 @@ static bool AppData_Get(Ztring &Path)
     return SUCCEEDED(Result);
 }
 
+//---------------------------------------------------------------------------
+// Test if files can be written in a folder (created if missing), with the configuration file if it exists
+static bool Folder_IsWritable(const Ztring &Folder)
+{
+    if (!Dir::Exists(Folder) && !Dir::Create(Folder))
+        return false;
+    Ztring FileName=Folder+__T("MediaInfo.cfg");
+    bool Exists=File::Exists(FileName);
+    if (!Exists)
+        FileName=Folder+__T("MediaInfo.cfg.tmp");
+    HANDLE Handle=CreateFile(FileName.c_str(), GENERIC_WRITE, 0, NULL, Exists?OPEN_EXISTING:CREATE_NEW, Exists?FILE_ATTRIBUTE_NORMAL:FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    if (Handle==INVALID_HANDLE_VALUE)
+        return false;
+    CloseHandle(Handle);
+    return true;
+}
+
 //***************************************************************************
 // Constructor/Destructor
 //***************************************************************************
@@ -104,6 +121,11 @@ Preferences::Preferences()
         "Example;"
         "Example;"
         "en;");
+
+    //Config
+    Portable=false;
+    ReadOnly=false;
+    Config_Save_Failed=false;
 
     //New version
     NewVersion_Display=false;
@@ -153,23 +175,34 @@ int Preferences::Config_Load()
     int Retour=1;
 
     //Folder of the files provided with the program
-    AppFolder=Application->ExeName.c_str();
-    AppFolder=AppFolder.substr(0, AppFolder.rfind(__T("\\"))+1)+__T("Plugin\\");
+    Ztring ExeFolder=Application->ExeName.c_str();
+    ExeFolder=ExeFolder.substr(0, ExeFolder.rfind(__T("\\"))+1);
+    AppFolder=ExeFolder+__T("Plugin\\");
+
+    //Portable version (no uninstaller next to the program): configuration in its own folder, or nothing written if it is not writable
+    Portable=!File::Exists(ExeFolder+__T("uninst.exe"));
+    Config_Save_Failed=false;
 
     //Base folder
-    if (!AppData_Get(BaseFolder))
-        return 1;
-    BaseFolder+=__T("\\MediaInfo");
-    if (!Dir::Exists(BaseFolder) || !Dir::Exists(BaseFolder+__T("\\Plugin")))
+    if (Portable)
     {
-        BaseFolder=Application->ExeName.c_str();
-        BaseFolder=BaseFolder.substr(0, BaseFolder.rfind(__T("\\"))+1);
-        if (!Dir::Exists(BaseFolder+__T("Plugin")))
-            Dir::Create(BaseFolder+__T("Plugin"));
-        BaseFolder+=__T("Plugin\\");
+        BaseFolder=AppFolder;
+        ReadOnly=!Folder_IsWritable(AppFolder);
     }
     else
-        BaseFolder+=__T("\\Plugin\\");
+    {
+        if (!AppData_Get(BaseFolder))
+            return 1;
+        BaseFolder+=__T("\\MediaInfo");
+        if (!Dir::Exists(BaseFolder) || !Dir::Exists(BaseFolder+__T("\\Plugin")))
+        {
+            if (!Dir::Exists(AppFolder))
+                Dir::Create(AppFolder);
+            BaseFolder=AppFolder;
+        }
+        else
+            BaseFolder+=__T("\\Plugin\\");
+    }
 
     //Directories
     for (size_t Pos=0; Pos<FolderNames.size(); Pos++)
@@ -206,8 +239,18 @@ int Preferences::Config_Load()
     Load(Prefs_Custom, Config(FolderNames[Prefs_Custom]));
 
     //Shell Extension
-    ExplorerShell();
-    ShellToolTip();
+    //Portable version: the registry is modified only if the user enabled the shell extension, or for removing what it added
+    bool Shell=Config(__T("ShellExtension"))==__T("1") || Config(__T("ShellExtension_Folder"))==__T("1") || Config(__T("ShellInfoTip"))==__T("1");
+    if (!Portable || (!ReadOnly && (Shell || Config(__T("ShellExtension_Portable"))==__T("1"))))
+    {
+        ExplorerShell();
+        ShellToolTip();
+        if (Portable && Config(__T("ShellExtension_Portable"))!=(Shell?__T("1"):__T("0")))
+        {
+            Config(__T("ShellExtension_Portable"))=Shell?__T("1"):__T("0");
+            Config.Save(BaseFolder+__T("MediaInfo.cfg"));
+        }
+    }
 
     //Internet
     if (Retour!=2 && Config(__T("CheckUpdate"))==__T("1"))
@@ -243,6 +286,12 @@ int Preferences::Config_Load()
         }
     }
     catch (...){}
+    if (Portable && !ReadOnly && Donated && Config(__T("Donated"))!=__T("1"))
+    {
+        //Portable version: kept in the configuration file
+        Config(__T("Donated"))=__T("1");
+        Config.Save(BaseFolder+__T("MediaInfo.cfg"));
+    }
     if (Config(__T("Donated"))==__T("1"))
     {
         Donated=true;
@@ -315,8 +364,8 @@ int Preferences::Config_Save()
     if (Config(__T("Tree")).empty()) Config(__T("Tree"))=__T("Example");
     if (Config(__T("Custom")).empty()) Config(__T("Custom"))=__T("Example");
     if (Config(__T("CheckUpdate")).empty()) Config(__T("CheckUpdate"))=__T("1");
-    if (Config(__T("ShellExtension")).empty()) Config(__T("ShellExtension"))=__T("1");
-    if (Config(__T("ShellExtension_Folder")).empty()) Config(__T("ShellExtension_Folder"))=__T("1");
+    if (Config(__T("ShellExtension")).empty()) Config(__T("ShellExtension"))=Portable?__T("0"):__T("1"); //Portable version: no shell extension
+    if (Config(__T("ShellExtension_Folder")).empty()) Config(__T("ShellExtension_Folder"))=Portable?__T("0"):__T("1");
     if (Config(__T("ShellInfoTip")).empty()) Config(__T("ShellInfoTip"))=__T("0");
     if (Config(__T("ShowToolBar")).empty()) Config(__T("ShowToolBar"))=__T("1");
     if (Config(__T("ShowMenu")).empty()) Config(__T("ShowMenu"))=__T("1");
@@ -326,6 +375,9 @@ int Preferences::Config_Save()
     if (Config(__T("Donate_Display")).empty()) Config(__T("Donate_Display"))=__T("1");
     if (Config(__T("Sponsored")).empty()) Config(__T("Sponsored"))=__T("0");
     if (Config(__T("Theme")).empty()) Config(__T("Theme"))=__T("0");
+
+    if (ReadOnly)
+        return 1; //Nothing is written
 
     if (Config.Save(BaseFolder+__T("MediaInfo.cfg")))
         return 1;
@@ -376,7 +428,10 @@ int Preferences::Config_Save()
         BaseFolder=NewBaseFolder+__T("\\Plugin\\");
     }
 
-    return Config.Save(BaseFolder+__T("MediaInfo.cfg"));;
+    if (Config.Save(BaseFolder+__T("MediaInfo.cfg")))
+        return 1;
+    Config_Save_Failed=true;
+    return 0;
 }
 
 //---------------------------------------------------------------------------
@@ -1073,8 +1128,8 @@ int Preferences::ExplorerShell()
     TRegistry* ModernReg = new TRegistry;
     ModernReg->RootKey = HKEY_CLASSES_ROOT;
     try {
-        //If modern shell extension is installed
-        if (ModernReg->OpenKeyReadOnly(__T("PackagedCom\\ClassIndex\\{20669675-B281-4C4F-94FB-CB6FD3995545}"))) {
+        //If modern shell extension is installed (not for the portable version, the modern shell extension is the one of the installed version)
+        if (!Portable && ModernReg->OpenKeyReadOnly(__T("PackagedCom\\ClassIndex\\{20669675-B281-4C4F-94FB-CB6FD3995545}"))) {
             if (RetainLegacyShellExtension != 1) {
                 LegacyShellExtension = 0;                       //Disable legacy shell extension
                 LegacyShellExtension_Folder = 0;                //Disable legacy shell extension

@@ -238,8 +238,27 @@ void __fastcall TPreferencesF::CB_CheckUpdateClick(TObject *Sender)
 }
 
 //---------------------------------------------------------------------------
+//Portable version: the shell extension writes in the registry, the user confirms it when enabling it
+static bool Portable_Registry_Confirm(TCheckBox* CheckBox, const Ztring &Name)
+{
+    if (!CheckBox->Checked || !Prefs->Portable || Prefs->Config(Name)==__T("1"))
+        return true;
+    const Ztring Text=__T("This is a portable version, this option writes in the Windows registry. Continue?");
+    Ztring Message=Prefs->Translate(Text);
+    if (Message.empty())
+        Message=Text; //Not in the catalogs
+    if (MessageDlg(Message.c_str(), mtWarning, TMsgDlgButtons()<<mbYes<<mbNo, 0)==mrYes)
+        return true;
+    CheckBox->Checked=false;
+    return false;
+}
+
+//---------------------------------------------------------------------------
 void __fastcall TPreferencesF::CB_InscrireShellClick(TObject *Sender)
 {
+    if (!Portable_Registry_Confirm(CB_InscrireShell, __T("ShellExtension")))
+        return;
+
     //Shell extension
     if (CB_InscrireShell->Checked)
         Prefs->Config(__T("ShellExtension"), 1)=__T("1");
@@ -250,6 +269,9 @@ void __fastcall TPreferencesF::CB_InscrireShellClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TPreferencesF::CB_InscrireShell_FolderClick(TObject *Sender)
 {
+    if (!Portable_Registry_Confirm(CB_InscrireShell_Folder, __T("ShellExtension_Folder")))
+        return;
+
     //Shell extension
     if (CB_InscrireShell_Folder->Checked)
         Prefs->Config(__T("ShellExtension_Folder"), 1)=__T("1");
@@ -271,6 +293,9 @@ void __fastcall TPreferencesF::CB_InscrireShell_RetainLegacyClick(TObject *Sende
 //---------------------------------------------------------------------------
 void __fastcall TPreferencesF::CB_InfoTipClick(TObject *Sender)
 {
+    if (!Portable_Registry_Confirm(CB_InfoTip, __T("ShellInfoTip")))
+        return;
+
     //ToolTip
     if (CB_InfoTip->Checked)
         Prefs->Config(__T("ShellInfoTip"), 1)=__T("1");
@@ -539,6 +564,12 @@ void __fastcall TPreferencesF::Setup_GeneralShow(TObject *Sender)
     CB_InscrireShell_Folder->Checked=Prefs->Config(__T("ShellExtension_Folder")).To_int32s(); //Lecture Shell extension
     CB_InscrireShell_RetainLegacy->Checked=Prefs->Config(__T("ShellExtension_RetainLegacy")).To_int32s(); //Lecture Shell extension
     CB_InfoTip->Checked=Prefs->Config(__T("ShellInfoTip")).To_int32s(); //Lecture Shell extension
+    if (Prefs->ReadOnly) //Nothing can be written: the shell extension could not be removed later
+    {
+        CB_InscrireShell->Enabled=false;
+        CB_InscrireShell_Folder->Enabled=false;
+        CB_InfoTip->Enabled=false;
+    }
 }
 
 //---------------------------------------------------------------------------
@@ -595,7 +626,7 @@ void __fastcall TPreferencesF::GUI_Configure()
     TRegistry* Reg = new TRegistry;
     try {
         Reg->RootKey = HKEY_CLASSES_ROOT;
-        if (Reg->OpenKeyReadOnly(__T("PackagedCom\\ClassIndex\\{20669675-B281-4C4F-94FB-CB6FD3995545}"))) {
+        if (!Prefs->Portable && Reg->OpenKeyReadOnly(__T("PackagedCom\\ClassIndex\\{20669675-B281-4C4F-94FB-CB6FD3995545}"))) { //Portable version: these options are written in the registry
             CB_InscrireShell_SeparateInstance->Visible=true;
             Reg->RootKey = HKEY_CURRENT_USER;
             if (Reg->OpenKeyReadOnly(__T("Software\\MediaArea\\MediaInfo"))) {

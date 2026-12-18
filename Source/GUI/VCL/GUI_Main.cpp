@@ -312,7 +312,7 @@ void __fastcall TMainF::FormShow(TObject *Sender)
 void __fastcall TMainF::GUI_Configure()
 {
     //Load Configuration
-    if (Prefs->Config_Load()==2) //Showing options if no config
+    if (Prefs->Config_Load()==2 && !Prefs->ReadOnly) //Showing options if no config (not if nothing can be written)
     {
         #ifndef MEDIAINFOGUI_PREFS_NO
         TPreferencesF* PreferencesF=new TPreferencesF(this);
@@ -323,12 +323,25 @@ void __fastcall TMainF::GUI_Configure()
         Prefs->Config_Load(); //Again...
         #endif //MEDIAINFOGUI_PREFS_NO
     }
+    if (Prefs->Config_Save_Failed)
+        ShowMessage((__T("The configuration can not be saved in ")+Prefs->BaseFolder+__T("MediaInfo.cfg, the settings will not be kept.")).c_str());
 
-    //Set Edge WebView2 UDF directory environment variable
-    Ztring UserDataDir=Prefs->BaseFolder;
-    UserDataDir.resize(UserDataDir.size()-1);
-    UserDataDir=UserDataDir.substr(0, UserDataDir.rfind(__T("\\"))+1);
-    UserDataDir+=__T("WebView2");
+    //Set Edge WebView2 UDF directory environment variable (in the temporary folder if nothing can be written in the folder of the program)
+    Ztring UserDataDir;
+    if (Prefs->ReadOnly)
+    {
+        Char TempPath[MAX_PATH+1];
+        DWORD TempPath_Size=GetTempPath(MAX_PATH+1, TempPath);
+        if (TempPath_Size && TempPath_Size<=MAX_PATH)
+            UserDataDir=Ztring(TempPath)+__T("MediaInfo_WebView2");
+    }
+    if (UserDataDir.empty())
+    {
+        UserDataDir=Prefs->BaseFolder;
+        UserDataDir.resize(UserDataDir.size()-1);
+        UserDataDir=UserDataDir.substr(0, UserDataDir.rfind(__T("\\"))+1);
+        UserDataDir+=__T("WebView2");
+    }
     SetEnvironmentVariable(__T("WEBVIEW2_USER_DATA_FOLDER"), UserDataDir.c_str());
 
     //Opt-out from styling dialogs and use native Windows dialogs for dark mode as well

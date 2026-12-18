@@ -57,6 +57,9 @@ public:
     //Infos
     ZenLib::Ztring          BaseFolder; //Folder of the Configuration files
     ZenLib::Ztring          AppFolder;  //Folder of the files provided with the program
+    bool                    Portable;   //No uninstaller next to the program: configuration in its folder, registry written only for the shell extension enabled by the user
+    bool                    ReadOnly;   //Portable version in a folder which is not writable: nothing is written
+    bool                    Config_Save_Failed; //The configuration file could not be saved
     ZenLib::ZtringListListF Config;     //Configuration file
     ZenLib::ZtringList      FilesList[Prefs_Max];  //List of available files for an Item
     ZenLib::ZtringListListF Details[Prefs_Max];
